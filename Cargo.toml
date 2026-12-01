@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "contracts/hub", "contracts/receiver", "vendor/avm-contract-sdk"]
+members = ["support/wallet-gateway", "core", "contracts/hub", "contracts/receiver", "vendor/avm-contract-sdk"]
 [profile.release]
 opt-level = "s"
 lto = "thin"
