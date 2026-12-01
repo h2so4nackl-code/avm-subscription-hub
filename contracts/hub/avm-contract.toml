@@ -1,6 +1,7 @@
 [descriptor]
+owner_key_offset = 8
 execution_mode = "message_isolated"
-state_schema_id = "4dd0d0475df7e622aa7b1f5269e1fb3660b396232321cb8947f66a95d6ddc795"
+state_schema_id = "24256377faf415e78534b1ffe38502e661de9423125d33bd0ebca599bc7d2b57"
 
 [abi]
 state_root_type_id = 1
@@ -9,7 +10,7 @@ state_root_type_id = 1
 id = 1
 kind = "fixed_bytes"
 name = "state"
-len = 12288
+len = 18480
 
 [[abi.types]]
 id = 2
@@ -97,7 +98,7 @@ len = 122
 
 [[abi.methods]]
 name = "subscriptions.deploy"
-input_type_id = 15
+input_type_id = 18
 
 [[abi.methods]]
 name = "subscriptions.status"
@@ -272,3 +273,69 @@ message = "paused"
 status_code = 4011
 name = "stale_reference"
 message = "stale reference"
+
+[[abi.types]]
+id = 18
+kind = "bytes"
+name = "wallet_bound_constructor"
+
+[build]
+stack_bytes=32768
+arena_bytes=262144
+max_memory_bytes=524288
+
+[[abi.types]]
+id = 19
+kind="bytes"
+name="wallet_setup_args"
+
+[[abi.methods]]
+name="wallet.gateway.initialize"
+input_type_id=19
+
+[[abi.methods]]
+name="wallet.gateway.deploy_child"
+input_type_id=19
+
+[[abi.methods]]
+name="wallet.send"
+input_type_id=19
+
+[[abi.methods]]
+name="wallet.receive"
+
+[[abi.methods]]
+name="wallet.callback"
+
+[[abi.types]]
+id=20
+kind="bytes"
+name="wallet_returned_currencies"
+
+[[abi.types]]
+id=21
+kind="u64"
+name="wallet_execution_status"
+
+[[abi.events]]
+name="wallet.callback"
+
+[[abi.events.fields]]
+id=1
+type_id=20
+name="extra"
+
+[[abi.events.fields]]
+id=2
+type_id=21
+name="status_code"
+
+# SDK067_DYNAMIC_WALLETS_V2: 64 full wallet identities; header 6192 bytes.
+[[abi.methods]]
+name="wallet.gateway.register"
+input_type_id=19
+
+[[abi.errors]]
+status_code=6700
+name="invalid_wallet_route"
+message="invalid setup, identity delegation or wallet route"

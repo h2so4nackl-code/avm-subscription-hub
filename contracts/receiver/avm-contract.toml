@@ -1,6 +1,7 @@
 [descriptor]
+owner_key_offset = 8
 execution_mode = "message_isolated"
-state_schema_id = "1b0c38fecf25abe1c26d1779bd7da84ffb4aab6a21625b1277caf400c2d10338"
+state_schema_id = "1b98149c7107e36b2ce24bf1116cbccf0987809c7daea5301d9a054bba7dcdb9"
 
 [abi]
 state_root_type_id = 1
@@ -9,7 +10,7 @@ state_root_type_id = 1
 id = 1
 kind = "fixed_bytes"
 name = "state"
-len = 192
+len = 6384
 
 [[abi.types]]
 id = 2
@@ -65,3 +66,64 @@ message = "invalid args"
 status_code = 4102
 name = "receiver_rejected"
 message = "receiver rejected"
+
+[build]
+stack_bytes=32768
+arena_bytes=262144
+max_memory_bytes=524288
+
+[[abi.types]]
+id = 6
+kind="bytes"
+name="wallet_setup_args"
+
+[[abi.methods]]
+name="wallet.gateway.initialize"
+input_type_id=6
+
+[[abi.methods]]
+name="wallet.gateway.deploy_child"
+input_type_id=6
+
+[[abi.methods]]
+name="wallet.send"
+input_type_id=6
+
+[[abi.methods]]
+name="wallet.receive"
+
+[[abi.methods]]
+name="wallet.callback"
+
+[[abi.types]]
+id=7
+kind="bytes"
+name="wallet_returned_currencies"
+
+[[abi.types]]
+id=8
+kind="u64"
+name="wallet_execution_status"
+
+[[abi.events]]
+name="wallet.callback"
+
+[[abi.events.fields]]
+id=1
+type_id=7
+name="extra"
+
+[[abi.events.fields]]
+id=2
+type_id=8
+name="status_code"
+
+# SDK067_DYNAMIC_WALLETS_V2: 64 full wallet identities; header 6192 bytes.
+[[abi.methods]]
+name="wallet.gateway.register"
+input_type_id=6
+
+[[abi.errors]]
+status_code=6700
+name="invalid_wallet_route"
+message="invalid setup, identity delegation or wallet route"
