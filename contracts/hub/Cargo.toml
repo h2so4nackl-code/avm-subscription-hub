@@ -9,8 +9,8 @@ crate-type = ["cdylib", "rlib"]
 default = ["guest"]
 guest = []
 [dependencies]
+avm-wallet-gateway={path="../../support/wallet-gateway"}
 avm-subscription-core = {path = "../../core"}
 avm-contract-sdk = {path = "../../vendor/avm-contract-sdk"}
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-dlmalloc = {version = "=0.2.14", features = ["global"]}

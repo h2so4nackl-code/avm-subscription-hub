@@ -1,5 +1,4 @@
 #![forbid(unsafe_code)]
-#![cfg_attr(target_arch = "wasm32", no_std)]
 extern crate alloc;
 use alloc::vec;
 use avm_contract_sdk::{
@@ -143,13 +142,7 @@ fn process(i: MessageInput<'_>) -> Result<MessageOutput, u32> {
     Ok(out)
 }
 #[cfg(target_arch = "wasm32")]
-avm_contract_sdk::export_message_contract!(Receiver, arena_bytes = 131072);
+avm_contract_sdk::export_message_contract!(NetworkReceiver, arena_bytes = 131072);
 
-#[cfg(target_arch = "wasm32")]
-#[global_allocator]
-static ALLOCATOR: dlmalloc::GlobalDlmalloc = dlmalloc::GlobalDlmalloc;
-#[cfg(target_arch = "wasm32")]
-#[panic_handler]
-fn panic(_info: &core::panic::PanicInfo) -> ! {
-    core::arch::wasm32::unreachable()
-}
+
+pub type NetworkReceiver = avm_wallet_gateway::Gateway<Receiver,false>;

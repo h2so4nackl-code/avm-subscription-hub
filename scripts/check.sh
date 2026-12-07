@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# SDK067 qualification dispatch; historical gate below is for its original SDK.
+_sdk067_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "$_sdk067_root/MIGRATION-SDK068.md" ]]; then
+  exec bash "$_sdk067_root/scripts/check-sdk068.sh" "$@"
+fi
+if [[ -f "$_sdk067_root/MIGRATION-SDK067.md" ]]; then
+  exec bash "$_sdk067_root/scripts/check-sdk067.sh" "$@"
+fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 sdk="${1:-$root/.tooling/sdk/current}"
 sdk="$(cd "$sdk" && pwd -P)"

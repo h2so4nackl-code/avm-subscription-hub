@@ -1133,6 +1133,11 @@ pub fn mul_div(value: u128, n: u128, d: u128) -> Result<u128> {
     if d == 0 {
         return Err(ARGS);
     }
+    // Same exact floor division, with one division instead of three when the
+    // product fits. Keep the existing overflow-safe decomposition otherwise.
+    if let Some(product) = value.checked_mul(n) {
+        return Ok(product / d);
+    }
     let a = (value / d).checked_mul(n).ok_or(LIMIT)?;
     let b = (value % d).checked_mul(n).ok_or(LIMIT)? / d;
     a.checked_add(b).ok_or(LIMIT)
@@ -1145,12 +1150,12 @@ pub fn currency(c: CurrencyAmounts<'_>, id: u32) -> u128 {
 pub fn valid_address(a: AccountAddress) -> bool {
     a.dapp_id != [0; 32] && a.account_id != [0; 32]
 }
-#[inline(never)]
+#[inline(always)]
 pub fn put_address(b: &mut Vec<u8>, a: AccountAddress) {
     b.extend(a.dapp_id);
     b.extend(a.account_id);
 }
-#[inline(never)]
+#[inline(always)]
 fn put<const N: usize>(b: &mut Vec<u8>, a: [u8; N]) {
     b.extend(a);
 }
@@ -1159,46 +1164,46 @@ pub struct Reader<'a> {
     p: usize,
 }
 impl<'a> Reader<'a> {
-    #[inline(never)]
+    #[inline(always)]
     pub fn new(b: &'a [u8]) -> Self {
         Self { b, p: 0 }
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn remaining(&self) -> usize {
         self.b.len() - self.p
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn take(&mut self, n: usize) -> Result<&'a [u8]> {
         let e = self.p.checked_add(n).ok_or(ARGS)?;
         let b = self.b.get(self.p..e).ok_or(ARGS)?;
         self.p = e;
         Ok(b)
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn array<const N: usize>(&mut self) -> Result<[u8; N]> {
         self.take(N)?.try_into().map_err(|_| ARGS)
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn u8(&mut self) -> Result<u8> {
         Ok(self.array::<1>()?[0])
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn u16(&mut self) -> Result<u16> {
         Ok(u16::from_le_bytes(self.array()?))
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn u32(&mut self) -> Result<u32> {
         Ok(u32::from_le_bytes(self.array()?))
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn u64(&mut self) -> Result<u64> {
         Ok(u64::from_le_bytes(self.array()?))
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn u128(&mut self) -> Result<u128> {
         Ok(u128::from_le_bytes(self.array()?))
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn boolean(&mut self) -> Result<bool> {
         match self.u8()? {
             0 => Ok(false),
@@ -1206,19 +1211,39 @@ impl<'a> Reader<'a> {
             _ => Err(ARGS),
         }
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn address(&mut self) -> Result<AccountAddress> {
         Ok(AccountAddress {
             dapp_id: self.array()?,
             account_id: self.array()?,
         })
     }
-    #[inline(never)]
+    #[inline(always)]
     pub fn finish(&self) -> Result<()> {
         if self.remaining() == 0 {
             Ok(())
         } else {
             Err(ARGS)
+        }
+    }
+}
+
+#[cfg(test)]
+mod proration_fast_path_regression {
+    use super::{mul_div, ARGS, LIMIT};
+    #[test]
+    fn exact_proration_and_full_width_fallback_keep_error_semantics() {
+        assert_eq!(mul_div(7, 3, 2), Ok(10));
+        assert_eq!(mul_div(u128::MAX, 1, 1), Ok(u128::MAX));
+        assert_eq!(mul_div(u128::MAX, 2, 2), Ok(u128::MAX));
+        assert_eq!(mul_div(u128::MAX, u32::MAX.into(), u32::MAX.into()), Ok(u128::MAX));
+        assert_eq!(mul_div(u128::MAX, 2, 1), Err(LIMIT));
+        assert_eq!(mul_div(0, 0, 0), Err(ARGS));
+        assert_eq!(mul_div(0, u128::MAX, 7), Ok(0));
+        for value in 0..64u128 {
+            for n in 0..32u128 {
+                for d in 1..16u128 { assert_eq!(mul_div(value,n,d),Ok(value*n/d)); }
+            }
         }
     }
 }

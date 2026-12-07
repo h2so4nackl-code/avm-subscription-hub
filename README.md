@@ -1,7 +1,9 @@
+> SDK 0.6.8 migration: see [MIGRATION-SDK068.md](MIGRATION-SDK068.md) for current local build and validation. [SDK 0.6.7](MIGRATION-SDK067.md) is historical.
+
 # AVM Subscription Hub
 
-A two-asset, multi-merchant prepaid subscription system in Rust for **AVM SDK
-0.3.0**. Customers reserve a budget at an explicitly accepted price/version;
+A two-asset, multi-merchant prepaid subscription system in Rust, originally
+written for SDK 0.3.0 and locally qualified on **AVM SDK 0.6.8**. Customers reserve a budget at an explicitly accepted price/version;
 completed periods accrue to merchants, partial cancellation is prorated, and
 actual ECC withdrawals settle through authenticated runtime callbacks.
 
